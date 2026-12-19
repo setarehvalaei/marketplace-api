@@ -1,99 +1,109 @@
-
 # Marketplace API
 
-A RESTful backend API for a multi-vendor marketplace built with FastAPI and PostgreSQL.
+A multi-vendor marketplace backend built with **Python, FastAPI, and PostgreSQL**.
+
+This project provides REST API endpoints for managing products, vendors, shopping carts, and customer orders.
 
 ## Features
 
-- Product management
-- Vendor management
+- Product management and product search by ID
 - Best-selling products
-- Popular vendors
-- Shopping cart management
-- Add, update, and remove cart items
-- Order checkout
-- Stock validation
-- Automatic API testing
+- Vendor management and popular vendors
+- Shopping cart operations
+- Order creation and retrieval
 - PostgreSQL database integration
+- Request validation with Pydantic
+- Automated API testing with Pytest
+- Load testing with Locust
 
-## Technologies
+## Technology Stack
 
-- Python
-- FastAPI
-- SQLAlchemy
-- PostgreSQL
-- Psycopg
-- Pydantic
-- Pytest
-- HTTPX
-- Uvicorn
+| Technology | Purpose |
+|---|---|
+| Python | Programming language |
+| FastAPI | REST API framework |
+| PostgreSQL | Relational database |
+| SQLAlchemy | Database ORM |
+| Psycopg | PostgreSQL driver |
+| Pydantic | Data validation |
+| Pytest | Automated testing |
+| Locust | Load testing |
+| Uvicorn | ASGI server |
 
 ## Project Structure
 
 ```text
 Marketplace/
-│
-├── app/
-│   ├── api/
-│   ├── core/
-│   ├── db/
-│   ├── models/
-│   ├── repositories/
-│   ├── schemas/
-│   └── services/
-│
+├── src/
+│   └── app/
+│       ├── api/
+│       ├── core/
+│       ├── db/
+│       ├── models/
+│       ├── repositories/
+│       ├── schemas/
+│       ├── services/
+│       └── main.py
 ├── tests/
-├── load_tests/
+│   ├── load/
+│   │   ├── locust.conf
+│   │   └── locustfile.py
+│   ├── conftest.py
+│   └── test_api.py
+├── docs/
+│   ├── reports/
+│   └── technical_documentation.md
 ├── .env
 ├── .gitignore
+├── pyproject.toml
 ├── requirements.txt
 └── README.md
 ```
 
 ## Installation
 
-Clone the repository:
+### 1. Clone the repository
 
 ```bash
 git clone https://github.com/setarehvalaei/marketplace-api.git
 cd marketplace-api
 ```
 
-Create a virtual environment:
+### 2. Create and activate a virtual environment
 
 ```bash
 python -m venv .venv
 ```
 
-Activate the virtual environment on Windows:
+On Windows PowerShell:
 
 ```powershell
-.venv\Scripts\activate
+.venv\Scripts\Activate.ps1
 ```
 
-Install dependencies:
+### 3. Install dependencies
 
 ```bash
-pip install -r requirements.txt
+python -m pip install -e ".[dev]"
 ```
 
-## Environment Variables
+### 4. Configure environment variables
 
-Create a `.env` file in the project root:
+Create a `.env` file in the project root and configure your PostgreSQL connection:
 
 ```env
 DB_HOST=localhost
 DB_PORT=5432
 DB_NAME=marketplace_db
-DB_USER=postgres
+DB_USER=your_username
 DB_PASSWORD=your_password
 ```
 
-Replace `your_password` with your PostgreSQL password.
+Replace the example credentials with your own PostgreSQL settings.
 
-## Database Setup
+### 5. Initialize the database
 
-Create the PostgreSQL database, then initialize the tables:
+Create the database in PostgreSQL, then create the application tables:
 
 ```bash
 python -c "from app.db.database import create_tables; create_tables()"
@@ -105,22 +115,43 @@ Insert initial data:
 python -m app.db.seed
 ```
 
-## Run the Application
+## Running the Application
+
+Start the development server:
 
 ```bash
 python -m uvicorn app.main:app --reload
 ```
 
-API documentation:
+The API will be available at:
 
-http://127.0.0.1:8000/docs
+`http://127.0.0.1:8000`
 
-## Run Tests
+Interactive API documentation:
 
-```bash
-python -m pytest -v
-```
+`http://127.0.0.1:8000/docs`
 
-## License
+## API Endpoints
 
-This project was developed for educational and learning purposes.
+### Products
+
+| Method | Endpoint | Description |
+|---|---|---|
+| GET | `/products/` | Retrieve all products |
+| GET | `/products/best-selling` | Retrieve best-selling products |
+| GET | `/products/{product_id}` | Retrieve a product by ID |
+
+### Vendors
+
+| Method | Endpoint | Description |
+|---|---|---|
+| GET | `/vendors/` | Retrieve all vendors |
+| GET | `/vendors/popular` | Retrieve popular vendors |
+| GET | `/vendors/{vendor_id}/products` | Retrieve products of a vendor |
+
+### Cart
+
+| Method | Endpoint | Description |
+|---|---|---|
+| GET | `/cart/` | Retrieve cart items |
+| POST | `/cart/items
