@@ -1,9 +1,10 @@
-from app.repositories.memory import vendors
+
+from sqlalchemy.orm import Session
+
+from app.models import Vendor
 
 
-def find_vendor(vendor_id):
-    for vendor in vendors:
-        if vendor["id"] == vendor_id:
-            return vendor
-
-    return None
+def find_vendor(db: Session, vendor_id: int):
+    return db.query(Vendor).filter(
+        Vendor.id == vendor_id
+    ).first()

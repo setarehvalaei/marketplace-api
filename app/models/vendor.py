@@ -1,5 +1,15 @@
-class Vendor:
-    def __init__(self, id, name, customer_count):
-        self.id = id
-        self.name = name
-        self.customer_count = customer_count
+
+from sqlalchemy import Column, Integer, String
+from sqlalchemy.orm import relationship
+
+from app.db.base import Base
+
+
+class Vendor(Base):
+    __tablename__ = "vendors"
+
+    id = Column(Integer, primary_key=True, index=True)
+    name = Column(String, nullable=False)
+    customer_count = Column(Integer, default=0)
+
+    products = relationship("Product", back_populates="vendor")

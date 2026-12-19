@@ -1,9 +1,10 @@
-from app.repositories.memory import products
+
+from sqlalchemy.orm import Session
+
+from app.models import Product
 
 
-def find_product(product_id):
-    for product in products:
-        if product["id"] == product_id:
-            return product
-
-    return None
+def find_product(db: Session, product_id: int):
+    return db.query(Product).filter(
+        Product.id == product_id
+    ).first()

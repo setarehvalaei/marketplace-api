@@ -1,20 +1,25 @@
-from fastapi import APIRouter, HTTPException
 
-from app.repositories.memory import orders
+from fastapi import APIRouter, HTTPException, Depends
+from sqlalchemy.orm import Session
+
+from app.db.database import get_db
+from app.models import Order
 from app.schemas.order import CheckoutRequest
 from app.services.order_service import create_order
-from app.services.product_service import find_product
 
 
 router = APIRouter(prefix="/orders", tags=["Orders"])
 
 
 @router.post("/", status_code=201)
-def checkout(request: CheckoutRequest):
+def checkout(
+    request: CheckoutRequest,
+    db: Session = Depends(get_db)
+):
     try:
         return create_order(
-            shipping_address=request.shipping_address,
-            find_product=find_product
+            db=db,
+            shipping_address=request.shipping_address
         )
 
     except ValueError as error:
@@ -31,17 +36,23 @@ def checkout(request: CheckoutRequest):
 
 
 @router.get("/")
-def get_orders():
-    return orders
+def get_orders(db: Session = Depends(get_db)):
+    return db.query(Order).all()
 
 
 @router.get("/{order_id}")
-def get_order(order_id: int):
-    for order in orders:
-        if order["id"] == order_id:
-            return order
+def get_order(
+    order_id: int,
+    db: Session = Depends(get_db)
+):
+    order = db.query(Order).filter(
+        Order.id == order_id
+    ).first()
 
-    raise HTTPException(
-        status_code=404,
-        detail="Order not found"
-    )
+    if not order:
+        raise HTTPException(
+            status_code=404,
+            detail="Order not found"
+        )
+
+    return order
